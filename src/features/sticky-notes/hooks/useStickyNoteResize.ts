@@ -7,7 +7,7 @@ const MIN_STICKY_NOTE_SIZE = 120;
 interface UseStickyNoteResizeParams {
     stickyNote: StickyNote;
     onChange: (stickyNote: StickyNote) => void;
-    onCommit: (stickyNote: StickyNote) => void;
+    onUpdate: (stickyNote: StickyNote) => void;
 }
 
 interface ResizeState {
@@ -21,7 +21,7 @@ interface ResizeState {
 export const useStickyNoteResize = ({
     stickyNote,
     onChange,
-    onCommit,
+    onUpdate,
 }: UseStickyNoteResizeParams) => {
     const resizeState = useRef<ResizeState | null>(null);
 
@@ -61,11 +61,9 @@ export const useStickyNoteResize = ({
         const currentResizeState = resizeState.current;
         if (!currentResizeState) return;
 
-        event.currentTarget.releasePointerCapture(
-            currentResizeState.pointerId
-        );
+        event.currentTarget.releasePointerCapture(currentResizeState.pointerId);
         resizeState.current = null;
-        onCommit(currentResizeState.latestStickyNote);
+        onUpdate(currentResizeState.latestStickyNote);
     };
 
     return {

@@ -26,7 +26,7 @@ interface StickyNotesContextValue {
     stickyNotes: StickyNote[];
     createStickyNote: () => Promise<void>;
     changeStickyNote: (stickyNote: StickyNote) => void;
-    commitStickyNote: (stickyNote: StickyNote) => Promise<void>;
+    updateStickyNote: (stickyNote: StickyNote) => Promise<void>;
     deleteStickyNote: (id: StickyNote['id']) => Promise<void>;
     syncStickyNotes: () => Promise<void>;
     trashZoneRef: RefObject<HTMLDivElement | null>;
@@ -82,7 +82,7 @@ const useStickyNotesState = (api: StickyNotesApi): StickyNotesContextValue => {
         );
     };
 
-    const commitStickyNote = async (stickyNote: StickyNote) => {
+    const updateStickyNote = async (stickyNote: StickyNote) => {
         const nextStickyNotes = await actions.updateStickyNote(stickyNote);
 
         setStickyNotes(nextStickyNotes);
@@ -102,7 +102,7 @@ const useStickyNotesState = (api: StickyNotesApi): StickyNotesContextValue => {
         stickyNotes,
         createStickyNote,
         changeStickyNote,
-        commitStickyNote,
+        updateStickyNote,
         deleteStickyNote,
         syncStickyNotes,
         trashZoneRef,

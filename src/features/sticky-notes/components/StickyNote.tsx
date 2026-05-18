@@ -17,7 +17,7 @@ const colorNames = Object.keys(stickyNoteColors) as StickyNoteColor[];
 export const StickyNote = (props: StickyNoteProps) => {
     const {
         changeStickyNote,
-        commitStickyNote,
+        updateStickyNote,
         deleteStickyNote,
         trashZoneRef,
         setIsDraggingOverTrash,
@@ -26,7 +26,7 @@ export const StickyNote = (props: StickyNoteProps) => {
         useStickyNoteMovement({
             stickyNote: props.stickyNote,
             onChange: changeStickyNote,
-            onCommit: commitStickyNote,
+            onUpdate: updateStickyNote,
             onDelete: deleteStickyNote,
             trashZoneRef,
             onTrashHoverChange: setIsDraggingOverTrash,
@@ -38,7 +38,7 @@ export const StickyNote = (props: StickyNoteProps) => {
     } = useStickyNoteResize({
         stickyNote: props.stickyNote,
         onChange: changeStickyNote,
-        onCommit: commitStickyNote,
+        onUpdate: updateStickyNote,
     });
 
     const changeColor = async () => {
@@ -51,11 +51,11 @@ export const StickyNote = (props: StickyNoteProps) => {
         };
 
         changeStickyNote(nextStickyNote);
-        await commitStickyNote(nextStickyNote);
+        await updateStickyNote(nextStickyNote);
     };
 
-    const commitCurrentStickyNote = async () => {
-        await commitStickyNote(props.stickyNote);
+    const updateCurrentStickyNote = async () => {
+        await updateStickyNote(props.stickyNote);
     };
 
     return (
@@ -92,7 +92,7 @@ export const StickyNote = (props: StickyNoteProps) => {
                         text: event.target.value,
                     })
                 }
-                onBlur={commitCurrentStickyNote}
+                onBlur={updateCurrentStickyNote}
                 style={{
                     backgroundColor: stickyNoteColors[props.stickyNote.color],
                 }}

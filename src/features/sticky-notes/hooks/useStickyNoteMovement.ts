@@ -5,7 +5,7 @@ import type { StickyNote } from '../../../modules/sticky-notes/domain/StickyNote
 interface UseStickyNoteMovementParams {
     stickyNote: StickyNote;
     onChange: (stickyNote: StickyNote) => void;
-    onCommit: (stickyNote: StickyNote) => void;
+    onUpdate: (stickyNote: StickyNote) => void;
     onDelete: (id: StickyNote['id']) => Promise<void>;
     trashZoneRef: RefObject<HTMLElement | null>;
     onTrashHoverChange: (isDraggingOverTrash: boolean) => void;
@@ -42,7 +42,7 @@ const isOverlapping = (firstRect: NoteRect, secondRect: DOMRect): boolean => {
 export const useStickyNoteMovement = ({
     stickyNote,
     onChange,
-    onCommit,
+    onUpdate,
     onDelete,
     trashZoneRef,
     onTrashHoverChange,
@@ -125,7 +125,7 @@ export const useStickyNoteMovement = ({
             return;
         }
 
-        await onCommit(currentDragState.latestStickyNote);
+        await onUpdate(currentDragState.latestStickyNote);
     };
 
     return {
