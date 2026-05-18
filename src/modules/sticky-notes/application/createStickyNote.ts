@@ -8,7 +8,7 @@ export const createStickyNote = async (
     const stickyNotes = await stickyNotesApi.getStickyNotes();
     const nextStickyNotes = [...stickyNotes, stickyNote];
 
-    await stickyNotesApi.syncStickyNotes(nextStickyNotes);
+    await stickyNotesApi.createStickyNote(stickyNote);
 
     return nextStickyNotes;
 };

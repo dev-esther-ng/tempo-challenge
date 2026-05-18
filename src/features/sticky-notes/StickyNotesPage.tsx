@@ -3,7 +3,8 @@ import { useStickyNotes } from './hooks/useStickyNotes';
 import styles from './StickyNotesPage.module.css';
 
 export const StickyNotesPage = () => {
-    const { stickyNotes, createStickyNote } = useStickyNotes();
+    const { stickyNotes, createStickyNote, syncStickyNotes } =
+        useStickyNotes();
 
     return (
         <main className={styles.page}>
@@ -11,6 +12,12 @@ export const StickyNotesPage = () => {
                 <h1>Sticky Notes</h1>
                 <button type="button" onClick={createStickyNote}>
                     Create note
+                </button>
+                <button
+                    type="button"
+                    onClick={() => void syncStickyNotes()}
+                >
+                    Sync notes
                 </button>
             </header>
 

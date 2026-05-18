@@ -27,6 +27,7 @@ interface StickyNotesContextValue {
     changeStickyNote: (stickyNote: StickyNote) => void;
     commitStickyNote: (stickyNote: StickyNote) => Promise<void>;
     deleteStickyNote: (id: StickyNote['id']) => Promise<void>;
+    syncStickyNotes: () => Promise<void>;
 }
 
 const StickyNotesContext = createContext<StickyNotesContextValue | null>(null);
@@ -91,12 +92,17 @@ const useStickyNotesState = (api: StickyNotesApi): StickyNotesContextValue => {
         setStickyNotes(nextStickyNotes);
     };
 
+    const syncStickyNotes = async () => {
+        await store.actions.syncStickyNotes(stickyNotes);
+    };
+
     return {
         stickyNotes,
         createStickyNote,
         changeStickyNote,
         commitStickyNote,
         deleteStickyNote,
+        syncStickyNotes,
     };
 };
 

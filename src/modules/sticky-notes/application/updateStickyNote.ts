@@ -10,7 +10,7 @@ export const updateStickyNote = async (
         currentStickyNote.id === stickyNote.id ? stickyNote : currentStickyNote
     );
 
-    await stickyNotesApi.syncStickyNotes(nextStickyNotes);
+    await stickyNotesApi.updateStickyNote(stickyNote);
 
     return nextStickyNotes;
 };

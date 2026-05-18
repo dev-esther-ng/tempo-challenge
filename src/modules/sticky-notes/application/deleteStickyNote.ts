@@ -10,7 +10,7 @@ export const deleteStickyNote = async (
         (stickyNote) => stickyNote.id !== id
     );
 
-    await stickyNotesApi.syncStickyNotes(nextStickyNotes);
+    await stickyNotesApi.deleteStickyNote(id);
 
     return nextStickyNotes;
 };

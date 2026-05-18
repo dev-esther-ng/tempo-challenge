@@ -3,6 +3,7 @@ import type { StickyNotesStore } from '../domain/StickyNotesStore';
 import { createStickyNote } from './createStickyNote';
 import { deleteStickyNote } from './deleteStickyNote';
 import { getStickyNotes } from './getStickyNotes';
+import { syncStickyNotes } from './syncStickyNotes';
 import { updateStickyNote } from './updateStickyNote';
 
 export const stickyNotesStore = (
@@ -19,5 +20,7 @@ export const stickyNotesStore = (
         updateStickyNote: (stickyNote) =>
             updateStickyNote(stickyNote, stickyNotesApi),
         deleteStickyNote: (id) => deleteStickyNote(id, stickyNotesApi),
+        syncStickyNotes: (stickyNotes) =>
+            syncStickyNotes(stickyNotes, stickyNotesApi),
     },
 });

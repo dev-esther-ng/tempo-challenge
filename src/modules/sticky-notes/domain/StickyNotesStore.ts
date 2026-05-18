@@ -10,5 +10,6 @@ export interface StickyNotesStore {
         createStickyNote: (stickyNote: StickyNote) => Promise<StickyNote[]>;
         updateStickyNote: (stickyNote: StickyNote) => Promise<StickyNote[]>;
         deleteStickyNote: (id: StickyNote['id']) => Promise<StickyNote[]>;
+        syncStickyNotes: (stickyNotes: StickyNote[]) => Promise<void>;
     };
 }

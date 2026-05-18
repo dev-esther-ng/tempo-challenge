@@ -4,6 +4,13 @@ import type { StickyNotesApi } from '../domain/StickyNotesApi';
 const STICKY_NOTES_STORAGE_KEY = 'sticky-notes';
 
 export class stickyNotesApi implements StickyNotesApi {
+    private saveStickyNotes(stickyNotes: StickyNote[]): void {
+        localStorage.setItem(
+            STICKY_NOTES_STORAGE_KEY,
+            JSON.stringify(stickyNotes)
+        );
+    }
+
     async getStickyNotes(): Promise<StickyNote[]> {
         const cachedStickyNotes = localStorage.getItem(
             STICKY_NOTES_STORAGE_KEY
@@ -12,29 +19,42 @@ export class stickyNotesApi implements StickyNotesApi {
         if (cachedStickyNotes)
             return JSON.parse(cachedStickyNotes) as StickyNote[];
 
-        const response = await fetch('sticky-notes');
+        const response = await fetch('api/sticky-notes');
         return response.json() as Promise<StickyNote[]>;
     }
 
     async createStickyNote(stickyNote: StickyNote): Promise<void> {
         const stickyNotes = await this.getStickyNotes();
 
-        localStorage.setItem(
-            STICKY_NOTES_STORAGE_KEY,
-            JSON.stringify([...stickyNotes, stickyNote])
+        this.saveStickyNotes([...stickyNotes, stickyNote]);
+    }
+
+    async updateStickyNote(stickyNote: StickyNote): Promise<void> {
+        const stickyNotes = await this.getStickyNotes();
+
+        this.saveStickyNotes(
+            stickyNotes.map((currentStickyNote) =>
+                currentStickyNote.id === stickyNote.id
+                    ? stickyNote
+                    : currentStickyNote
+            )
         );
     }
 
     async syncStickyNotes(stickyNotes: StickyNote[]): Promise<void> {
-        localStorage.setItem(
-            STICKY_NOTES_STORAGE_KEY,
-            JSON.stringify(stickyNotes)
-        );
+        await fetch('api/sticky-notes', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(stickyNotes),
+        });
     }
 
     async deleteStickyNote(id: string): Promise<void> {
         const stickyNotes = await this.getStickyNotes();
-        await this.syncStickyNotes(
+
+        this.saveStickyNotes(
             stickyNotes.filter((stickyNote) => stickyNote.id !== id)
         );
     }
