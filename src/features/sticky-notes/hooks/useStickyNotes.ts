@@ -9,18 +9,13 @@ import {
 import type { ReactNode } from 'react';
 import { stickyNotesStore } from '../../../modules/sticky-notes/application';
 import type { StickyNote } from '../../../modules/sticky-notes/domain/StickyNote';
-import { stickyNotesApi } from '../../../modules/sticky-notes/infrastructure/stickyNotesApi';
+import type { StickyNotesApi } from '../../../modules/sticky-notes/domain/StickyNotesApi';
 
-const emptyStickyNotesResponse: typeof fetch = async () =>
-    new Response(JSON.stringify([]), {
-        headers: { 'Content-Type': 'application/json' },
-    });
-
-const createNewStickyNote = (stickyNotesCount: number): StickyNote => ({
+const createNewStickyNote = (): StickyNote => ({
     id: crypto.randomUUID(),
     text: 'Write something here...',
-    xPosition: 40 + stickyNotesCount * 24,
-    yPosition: 40 + stickyNotesCount * 24,
+    xPosition: 0,
+    yPosition: 0,
     size: 180,
     createdAt: new Date(),
     color: 'yellow',
@@ -36,11 +31,10 @@ interface StickyNotesContextValue {
 
 const StickyNotesContext = createContext<StickyNotesContextValue | null>(null);
 
-const useStickyNotesState = (): StickyNotesContextValue => {
+const useStickyNotesState = (api: StickyNotesApi): StickyNotesContextValue => {
     const store = useMemo(() => {
-        const api = new stickyNotesApi(emptyStickyNotesResponse, localStorage);
         return stickyNotesStore(api);
-    }, []);
+    }, [api]);
 
     const [stickyNotes, setStickyNotes] = useState<StickyNote[]>(
         store.state.stickyNotes
@@ -64,11 +58,13 @@ const useStickyNotesState = (): StickyNotesContextValue => {
     }, [store]);
 
     const createStickyNote = async () => {
-        const nextStickyNotes = await store.actions.createStickyNote(
-            createNewStickyNote(stickyNotes.length)
-        );
+        const newStickyNote = createNewStickyNote();
+        await store.actions.createStickyNote(newStickyNote);
 
-        setStickyNotes(nextStickyNotes);
+        setStickyNotes((currentStickyNotes) => [
+            ...currentStickyNotes,
+            newStickyNote,
+        ]);
     };
 
     const changeStickyNote = (nextStickyNote: StickyNote) => {
@@ -104,13 +100,16 @@ const useStickyNotesState = (): StickyNotesContextValue => {
     };
 };
 
-export const StickyNotesProvider = ({ children }: { children: ReactNode }) => {
-    const stickyNotes = useStickyNotesState();
+export const StickyNotesProvider = (props: {
+    children: ReactNode;
+    api: StickyNotesApi;
+}) => {
+    const stickyNotes = useStickyNotesState(props.api);
 
     return createElement(
         StickyNotesContext.Provider,
         { value: stickyNotes },
-        children
+        props.children
     );
 };
 

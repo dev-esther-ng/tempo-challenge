@@ -1,13 +1,13 @@
 import { StickyNote } from './components/StickyNote';
-import { StickyNotesProvider, useStickyNotes } from './hooks/useStickyNotes';
+import { useStickyNotes } from './hooks/useStickyNotes';
 
-const StickyNotesBoard = () => {
+export const StickyNotesPage = () => {
     const { stickyNotes, createStickyNote } = useStickyNotes();
 
     return (
         <main>
             <header>
-                <h1>Sticky notes</h1>
+                <h1>Sticky Notes</h1>
                 <button type="button" onClick={createStickyNote}>
                     Create note
                 </button>
@@ -30,9 +30,3 @@ const StickyNotesBoard = () => {
         </main>
     );
 };
-
-export const StickyNotesPage = () => (
-    <StickyNotesProvider>
-        <StickyNotesBoard />
-    </StickyNotesProvider>
-);
