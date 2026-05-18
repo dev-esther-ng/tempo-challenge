@@ -1,14 +1,8 @@
 import { StickyNote } from './components/StickyNote';
-import { useStickyNotes } from './hooks/useStickyNotes';
+import { StickyNotesProvider, useStickyNotes } from './hooks/useStickyNotes';
 
-export const StickyNotesPage = () => {
-    const {
-        stickyNotes,
-        createStickyNote,
-        changeStickyNote,
-        commitStickyNote,
-        deleteStickyNote,
-    } = useStickyNotes();
+const StickyNotesBoard = () => {
+    const { stickyNotes, createStickyNote } = useStickyNotes();
 
     return (
         <main>
@@ -30,15 +24,15 @@ export const StickyNotesPage = () => {
                 }}
             >
                 {stickyNotes.map((stickyNote) => (
-                    <StickyNote
-                        key={stickyNote.id}
-                        stickyNote={stickyNote}
-                        onChange={changeStickyNote}
-                        onCommit={commitStickyNote}
-                        onDelete={deleteStickyNote}
-                    />
+                    <StickyNote key={stickyNote.id} stickyNote={stickyNote} />
                 ))}
             </section>
         </main>
     );
 };
+
+export const StickyNotesPage = () => (
+    <StickyNotesProvider>
+        <StickyNotesBoard />
+    </StickyNotesProvider>
+);

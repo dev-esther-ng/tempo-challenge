@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import {
+    createContext,
+    createElement,
+    useContext,
+    useEffect,
+    useMemo,
+    useState,
+} from 'react';
+import type { ReactNode } from 'react';
 import { stickyNotesStore } from '../../../modules/sticky-notes/application';
 import type { StickyNote } from '../../../modules/sticky-notes/domain/StickyNote';
 import { stickyNotesApi } from '../../../modules/sticky-notes/infrastructure/stickyNotesApi';
@@ -18,7 +26,17 @@ const createNewStickyNote = (stickyNotesCount: number): StickyNote => ({
     color: 'yellow',
 });
 
-export const useStickyNotes = () => {
+interface StickyNotesContextValue {
+    stickyNotes: StickyNote[];
+    createStickyNote: () => Promise<void>;
+    changeStickyNote: (stickyNote: StickyNote) => void;
+    commitStickyNote: (stickyNote: StickyNote) => Promise<void>;
+    deleteStickyNote: (id: StickyNote['id']) => Promise<void>;
+}
+
+const StickyNotesContext = createContext<StickyNotesContextValue | null>(null);
+
+const useStickyNotesState = (): StickyNotesContextValue => {
     const store = useMemo(() => {
         const api = new stickyNotesApi(emptyStickyNotesResponse, localStorage);
         return stickyNotesStore(api);
@@ -84,4 +102,26 @@ export const useStickyNotes = () => {
         commitStickyNote,
         deleteStickyNote,
     };
+};
+
+export const StickyNotesProvider = ({ children }: { children: ReactNode }) => {
+    const stickyNotes = useStickyNotesState();
+
+    return createElement(
+        StickyNotesContext.Provider,
+        { value: stickyNotes },
+        children
+    );
+};
+
+export const useStickyNotes = () => {
+    const stickyNotes = useContext(StickyNotesContext);
+
+    if (!stickyNotes) {
+        throw new Error(
+            'useStickyNotes must be used inside StickyNotesProvider'
+        );
+    }
+
+    return stickyNotes;
 };

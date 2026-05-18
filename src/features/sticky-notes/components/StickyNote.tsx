@@ -3,35 +3,36 @@ import {
     type StickyNote as IStickyModel,
     type StickyNoteColor,
 } from '../../../modules/sticky-notes/domain/StickyNote';
+import { useStickyNotes } from '../hooks/useStickyNotes';
 import { useStickyNoteMovement } from '../hooks/useStickyNoteMovement';
 
 interface StickyNoteProps {
     stickyNote: IStickyModel;
-    onChange: (stickyNote: IStickyModel) => void;
-    onCommit: (stickyNote: IStickyModel) => void;
-    onDelete: (id: IStickyModel['id']) => void;
 }
 
 const colorNames = Object.keys(stickyNoteColors) as StickyNoteColor[];
 
 export const StickyNote = (props: StickyNoteProps) => {
+    const { changeStickyNote, commitStickyNote, deleteStickyNote } =
+        useStickyNotes();
     const { handlePointerDown, handlePointerMove, handlePointerUp } =
         useStickyNoteMovement({
             stickyNote: props.stickyNote,
-            onChange: props.onChange,
-            onCommit: props.onCommit,
+            onChange: changeStickyNote,
+            onCommit: commitStickyNote,
         });
 
     const changeColor = () => {
         const currentColorIndex = colorNames.indexOf(props.stickyNote.color);
-        const nextColor = colorNames[(currentColorIndex + 1) % colorNames.length];
+        const nextColor =
+            colorNames[(currentColorIndex + 1) % colorNames.length];
         const nextStickyNote = {
             ...props.stickyNote,
             color: nextColor,
         };
 
-        props.onChange(nextStickyNote);
-        props.onCommit(nextStickyNote);
+        changeStickyNote(nextStickyNote);
+        void commitStickyNote(nextStickyNote);
     };
 
     return (
@@ -61,19 +62,19 @@ export const StickyNote = (props: StickyNoteProps) => {
             </button>
             <button
                 type="button"
-                onClick={() => props.onDelete(props.stickyNote.id)}
+                onClick={() => void deleteStickyNote(props.stickyNote.id)}
             >
                 Delete
             </button>
             <textarea
                 value={props.stickyNote.text}
                 onChange={(event) =>
-                    props.onChange({
+                    changeStickyNote({
                         ...props.stickyNote,
                         text: event.target.value,
                     })
                 }
-                onBlur={() => props.onCommit(props.stickyNote)}
+                onBlur={() => void commitStickyNote(props.stickyNote)}
                 style={{
                     width: '100%',
                     height: 'calc(100% - 32px)',
