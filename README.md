@@ -1,73 +1,49 @@
-# React + TypeScript + Vite
+# Sticky Notes
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A single-page sticky notes application built with React, TypeScript and Vite.
 
-Currently, two official plugins are available:
+Instructions: [`take-home-assessment-sticky-notes.md`](take-home-assessment-sticky-notes.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+Required features:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+-   ❌ Create a new note of the specified size at the specified position.
+-   ✅ Change note size by dragging.
+-   ✅ Move a note by dragging.
+-   ✅ Remove a note by dragging it over a predefined trash zone.
 
-## Expanding the ESLint configuration
+Optional features:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+-   ✅ Entering/editing note text.
+-   ❌ Moving notes to front in case of overlapping notes.
+-   ✅ Saving notes to local storage and restoring them on page load.
+-   ✅ Different note colors.
+-   ✅ Saving notes to REST API.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Running The App
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Build And Checks
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm run build
+npm run lint
 ```
+
+## Architecture
+
+The project is organized around a small clean/hexagonal architecture.
+
+-   The sticky notes domain contains the core note model, color definitions and the API/store contracts.
+-   The application layer contains use cases such as create, update, delete, read and sync.
+-   Infrastructure implements the sticky notes API port with local storage for normal edits and a manual asynchronous `POST` sync for REST-style persistence.
+-   The feature layer contains the React page, context provider, hooks and components. UI state is exposed through `useStickyNotes`, while drag and resize behavior is isolated in focused hooks so the rendering components stay small.
+
+The API implementation is passed into the feature through React Context instead of being imported directly by the components. This keeps the UI decoupled from the storage/sync implementation and makes the app easier to test: component tests can render the provider with a mocked API and verify behavior without touching local storage or making network requests.
+
+The UI is designed for desktop usage. Notes are positioned absolutely on a board and use standard Pointer Events for moving, resizing and drag-to-trash deletion, which are supported in current Chrome, Firefox and Edge versions.
