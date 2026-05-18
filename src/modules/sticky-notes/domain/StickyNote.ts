@@ -5,4 +5,5 @@ export interface StickyNote {
     yPosition: number;
     size: number;
     createdAt: Date;
+    color: string;
 }
