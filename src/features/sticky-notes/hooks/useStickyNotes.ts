@@ -4,9 +4,10 @@ import {
     useContext,
     useEffect,
     useMemo,
+    useRef,
     useState,
 } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { stickyNotesStore } from '../../../modules/sticky-notes/application';
 import type { StickyNote } from '../../../modules/sticky-notes/domain/StickyNote';
 import type { StickyNotesApi } from '../../../modules/sticky-notes/domain/StickyNotesApi';
@@ -28,6 +29,9 @@ interface StickyNotesContextValue {
     commitStickyNote: (stickyNote: StickyNote) => Promise<void>;
     deleteStickyNote: (id: StickyNote['id']) => Promise<void>;
     syncStickyNotes: () => Promise<void>;
+    trashZoneRef: RefObject<HTMLDivElement | null>;
+    isDraggingOverTrash: boolean;
+    setIsDraggingOverTrash: (isDraggingOverTrash: boolean) => void;
 }
 
 const StickyNotesContext = createContext<StickyNotesContextValue | null>(null);
@@ -40,6 +44,8 @@ const useStickyNotesState = (api: StickyNotesApi): StickyNotesContextValue => {
     const [stickyNotes, setStickyNotes] = useState<StickyNote[]>(
         store.state.stickyNotes
     );
+    const [isDraggingOverTrash, setIsDraggingOverTrash] = useState(false);
+    const trashZoneRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         let shouldUpdateState = true;
@@ -103,6 +109,9 @@ const useStickyNotesState = (api: StickyNotesApi): StickyNotesContextValue => {
         commitStickyNote,
         deleteStickyNote,
         syncStickyNotes,
+        trashZoneRef,
+        isDraggingOverTrash,
+        setIsDraggingOverTrash,
     };
 };
 

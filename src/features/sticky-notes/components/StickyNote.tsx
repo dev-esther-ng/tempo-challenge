@@ -15,13 +15,21 @@ interface StickyNoteProps {
 const colorNames = Object.keys(stickyNoteColors) as StickyNoteColor[];
 
 export const StickyNote = (props: StickyNoteProps) => {
-    const { changeStickyNote, commitStickyNote, deleteStickyNote } =
-        useStickyNotes();
+    const {
+        changeStickyNote,
+        commitStickyNote,
+        deleteStickyNote,
+        trashZoneRef,
+        setIsDraggingOverTrash,
+    } = useStickyNotes();
     const { handlePointerDown, handlePointerMove, handlePointerUp } =
         useStickyNoteMovement({
             stickyNote: props.stickyNote,
             onChange: changeStickyNote,
             onCommit: commitStickyNote,
+            onDelete: deleteStickyNote,
+            trashZoneRef,
+            onTrashHoverChange: setIsDraggingOverTrash,
         });
     const {
         handleResizePointerDown,

@@ -16,3 +16,23 @@
     margin-top: 16px;
     overflow: hidden;
 }
+
+.trashZone {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: grid;
+    place-items: center;
+    width: 120px;
+    height: 80px;
+    border: 2px dashed currentColor;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.7);
+    color: black;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+.trashZoneActive {
+    background: #ffadad;
+}

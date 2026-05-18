@@ -3,8 +3,13 @@ import { useStickyNotes } from './hooks/useStickyNotes';
 import styles from './StickyNotesPage.module.css';
 
 export const StickyNotesPage = () => {
-    const { stickyNotes, createStickyNote, syncStickyNotes } =
-        useStickyNotes();
+    const {
+        stickyNotes,
+        createStickyNote,
+        syncStickyNotes,
+        trashZoneRef,
+        isDraggingOverTrash,
+    } = useStickyNotes();
 
     return (
         <main className={styles.page}>
@@ -28,6 +33,14 @@ export const StickyNotesPage = () => {
                 {stickyNotes.map((stickyNote) => (
                     <StickyNote key={stickyNote.id} stickyNote={stickyNote} />
                 ))}
+                <div
+                    ref={trashZoneRef}
+                    className={`${styles.trashZone} ${
+                        isDraggingOverTrash ? styles.trashZoneActive : ''
+                    }`}
+                >
+                    Trash
+                </div>
             </section>
         </main>
     );

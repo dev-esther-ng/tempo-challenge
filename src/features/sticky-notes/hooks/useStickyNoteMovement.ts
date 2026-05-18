@@ -1,11 +1,14 @@
 import { useRef } from 'react';
-import type { PointerEvent } from 'react';
+import type { PointerEvent, RefObject } from 'react';
 import type { StickyNote } from '../../../modules/sticky-notes/domain/StickyNote';
 
 interface UseStickyNoteMovementParams {
     stickyNote: StickyNote;
     onChange: (stickyNote: StickyNote) => void;
     onCommit: (stickyNote: StickyNote) => void;
+    onDelete: (id: StickyNote['id']) => Promise<void>;
+    trashZoneRef: RefObject<HTMLElement | null>;
+    onTrashHoverChange: (isDraggingOverTrash: boolean) => void;
 }
 
 interface DragState {
@@ -14,17 +17,41 @@ interface DragState {
     startPointerY: number;
     startNoteX: number;
     startNoteY: number;
+    startViewportX: number;
+    startViewportY: number;
     latestStickyNote: StickyNote;
+    isOverTrash: boolean;
 }
+
+interface NoteRect {
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+}
+
+const isOverlapping = (firstRect: NoteRect, secondRect: DOMRect): boolean => {
+    return (
+        firstRect.left < secondRect.right &&
+        firstRect.right > secondRect.left &&
+        firstRect.top < secondRect.bottom &&
+        firstRect.bottom > secondRect.top
+    );
+};
 
 export const useStickyNoteMovement = ({
     stickyNote,
     onChange,
     onCommit,
+    onDelete,
+    trashZoneRef,
+    onTrashHoverChange,
 }: UseStickyNoteMovementParams) => {
     const dragState = useRef<DragState | null>(null);
 
     const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
+        const noteRect = event.currentTarget.getBoundingClientRect();
+
         event.currentTarget.setPointerCapture(event.pointerId);
         dragState.current = {
             pointerId: event.pointerId,
@@ -32,7 +59,10 @@ export const useStickyNoteMovement = ({
             startPointerY: event.clientY,
             startNoteX: stickyNote.xPosition,
             startNoteY: stickyNote.yPosition,
+            startViewportX: noteRect.left,
+            startViewportY: noteRect.top,
             latestStickyNote: stickyNote,
+            isOverTrash: false,
         };
     };
 
@@ -51,8 +81,34 @@ export const useStickyNoteMovement = ({
                 event.clientY -
                 currentDragState.startPointerY,
         };
+        const noteRect = {
+            left:
+                currentDragState.startViewportX +
+                event.clientX -
+                currentDragState.startPointerX,
+            top:
+                currentDragState.startViewportY +
+                event.clientY -
+                currentDragState.startPointerY,
+            right:
+                currentDragState.startViewportX +
+                event.clientX -
+                currentDragState.startPointerX +
+                nextStickyNote.size,
+            bottom:
+                currentDragState.startViewportY +
+                event.clientY -
+                currentDragState.startPointerY +
+                nextStickyNote.size,
+        };
+        const trashZoneRect = trashZoneRef.current?.getBoundingClientRect();
+        const isOverTrash = trashZoneRect
+            ? isOverlapping(noteRect, trashZoneRect)
+            : false;
 
         currentDragState.latestStickyNote = nextStickyNote;
+        currentDragState.isOverTrash = isOverTrash;
+        onTrashHoverChange(isOverTrash);
         onChange(nextStickyNote);
     };
 
@@ -62,6 +118,13 @@ export const useStickyNoteMovement = ({
 
         event.currentTarget.releasePointerCapture(currentDragState.pointerId);
         dragState.current = null;
+        onTrashHoverChange(false);
+
+        if (currentDragState.isOverTrash) {
+            void onDelete(currentDragState.latestStickyNote.id);
+            return;
+        }
+
         onCommit(currentDragState.latestStickyNote);
     };
 
