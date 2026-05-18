@@ -19,8 +19,10 @@ export class stickyNotesApi implements StickyNotesApi {
         if (cachedStickyNotes)
             return JSON.parse(cachedStickyNotes) as StickyNote[];
 
-        const response = await fetch('api/sticky-notes');
-        return response.json() as Promise<StickyNote[]>;
+        // TODO: implement API call
+        // const response = await fetch('api/sticky-notes');
+        // return response.json() as Promise<StickyNote[]>;
+        return [];
     }
 
     async createStickyNote(stickyNote: StickyNote): Promise<void> {
@@ -42,13 +44,11 @@ export class stickyNotesApi implements StickyNotesApi {
     }
 
     async syncStickyNotes(stickyNotes: StickyNote[]): Promise<void> {
-        await fetch('api/sticky-notes', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(stickyNotes),
+        await new Promise<void>((resolve) => {
+            window.setTimeout(resolve, 500); // simulate 500ms network delay
         });
+
+        console.info('Synced sticky notes', stickyNotes);
     }
 
     async deleteStickyNote(id: string): Promise<void> {
