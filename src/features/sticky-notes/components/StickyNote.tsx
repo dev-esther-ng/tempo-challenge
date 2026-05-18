@@ -46,7 +46,7 @@ export const StickyNote = (props: StickyNoteProps) => {
                 transform: `translate(${props.stickyNote.xPosition}px, ${props.stickyNote.yPosition}px)`,
                 width: props.stickyNote.size,
                 height: props.stickyNote.size,
-                background: stickyNoteColors[props.stickyNote.color],
+                backgroundColor: stickyNoteColors[props.stickyNote.color],
             }}
         >
             <div className={styles.actions}>
@@ -75,6 +75,9 @@ export const StickyNote = (props: StickyNoteProps) => {
                     })
                 }
                 onBlur={() => void commitStickyNote(props.stickyNote)}
+                style={{
+                    backgroundColor: stickyNoteColors[props.stickyNote.color],
+                }}
             />
         </article>
     );
