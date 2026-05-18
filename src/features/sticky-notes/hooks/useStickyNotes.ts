@@ -15,7 +15,7 @@ const createNewStickyNote = (stickyNotesCount: number): StickyNote => ({
     yPosition: 40 + stickyNotesCount * 24,
     size: 180,
     createdAt: new Date(),
-    color: '#fff7a8',
+    color: 'yellow',
 });
 
 export const useStickyNotes = () => {

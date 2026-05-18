@@ -1,4 +1,8 @@
-import type { StickyNote as IStickyModel } from '../../../modules/sticky-notes/domain/StickyNote';
+import {
+    stickyNoteColors,
+    type StickyNote as IStickyModel,
+    type StickyNoteColor,
+} from '../../../modules/sticky-notes/domain/StickyNote';
 import { useStickyNoteMovement } from '../hooks/useStickyNoteMovement';
 
 interface StickyNoteProps {
@@ -8,6 +12,8 @@ interface StickyNoteProps {
     onDelete: (id: IStickyModel['id']) => void;
 }
 
+const colorNames = Object.keys(stickyNoteColors) as StickyNoteColor[];
+
 export const StickyNote = (props: StickyNoteProps) => {
     const { handlePointerDown, handlePointerMove, handlePointerUp } =
         useStickyNoteMovement({
@@ -15,6 +21,18 @@ export const StickyNote = (props: StickyNoteProps) => {
             onChange: props.onChange,
             onCommit: props.onCommit,
         });
+
+    const changeColor = () => {
+        const currentColorIndex = colorNames.indexOf(props.stickyNote.color);
+        const nextColor = colorNames[(currentColorIndex + 1) % colorNames.length];
+        const nextStickyNote = {
+            ...props.stickyNote,
+            color: nextColor,
+        };
+
+        props.onChange(nextStickyNote);
+        props.onCommit(nextStickyNote);
+    };
 
     return (
         <article
@@ -26,13 +44,21 @@ export const StickyNote = (props: StickyNoteProps) => {
                 transform: `translate(${props.stickyNote.xPosition}px, ${props.stickyNote.yPosition}px)`,
                 width: props.stickyNote.size,
                 height: props.stickyNote.size,
-                background: props.stickyNote.color,
+                background: stickyNoteColors[props.stickyNote.color],
                 padding: 12,
                 boxSizing: 'border-box',
                 cursor: 'grab',
                 userSelect: 'none',
             }}
         >
+            <button
+                type="button"
+                aria-label="Change note color"
+                title="Change note color"
+                onClick={changeColor}
+            >
+                🖌️
+            </button>
             <button
                 type="button"
                 onClick={() => props.onDelete(props.stickyNote.id)}
