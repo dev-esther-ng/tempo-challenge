@@ -6,12 +6,12 @@ import styles from './StickyNotesPage.module.css';
 export const StickyNotesPage = () => {
     const {
         state: { stickyNotes, isDraggingOverTrash },
-        thunks,
+        actions,
         trashZoneRef,
     } = useStickyNotes();
 
     const handleSyncStickyNotes = async () => {
-        await thunks.syncStickyNotes(stickyNotes);
+        await actions.syncStickyNotes(stickyNotes);
     };
 
     return (
@@ -21,7 +21,7 @@ export const StickyNotesPage = () => {
                 <button
                     type="button"
                     onClick={() =>
-                        thunks.createStickyNote(createNewStickyNote())
+                        actions.createStickyNote(createNewStickyNote())
                     }
                 >
                     Create note

@@ -16,16 +16,16 @@ const colorNames = Object.keys(stickyNoteColors) as StickyNoteColor[];
 
 export const StickyNote = (props: StickyNoteProps) => {
     const {
-        thunks,
+        actions,
         trashZoneRef,
         setIsDraggingOverTrash,
     } = useStickyNotes();
     const { handlePointerDown, handlePointerMove, handlePointerUp } =
         useStickyNoteMovement({
             stickyNote: props.stickyNote,
-            onChange: thunks.changeStickyNote,
-            onUpdate: thunks.updateStickyNote,
-            onDelete: thunks.deleteStickyNote,
+            onChange: actions.changeStickyNote,
+            onUpdate: actions.updateStickyNote,
+            onDelete: actions.deleteStickyNote,
             trashZoneRef,
             onTrashHoverChange: setIsDraggingOverTrash,
         });
@@ -35,8 +35,8 @@ export const StickyNote = (props: StickyNoteProps) => {
         handleResizePointerUp,
     } = useStickyNoteResize({
         stickyNote: props.stickyNote,
-        onChange: thunks.changeStickyNote,
-        onUpdate: thunks.updateStickyNote,
+        onChange: actions.changeStickyNote,
+        onUpdate: actions.updateStickyNote,
     });
 
     const changeColor = async () => {
@@ -48,12 +48,12 @@ export const StickyNote = (props: StickyNoteProps) => {
             color: nextColor,
         };
 
-        thunks.changeStickyNote(nextStickyNote);
-        await thunks.updateStickyNote(nextStickyNote);
+        actions.changeStickyNote(nextStickyNote);
+        await actions.updateStickyNote(nextStickyNote);
     };
 
     const updateCurrentStickyNote = async () => {
-        await thunks.updateStickyNote(props.stickyNote);
+        await actions.updateStickyNote(props.stickyNote);
     };
 
     return (
@@ -85,7 +85,7 @@ export const StickyNote = (props: StickyNoteProps) => {
                 value={props.stickyNote.text}
                 onPointerDown={(event) => event.stopPropagation()}
                 onChange={(event) =>
-                    thunks.changeStickyNote({
+                    actions.changeStickyNote({
                         ...props.stickyNote,
                         text: event.target.value,
                     })
