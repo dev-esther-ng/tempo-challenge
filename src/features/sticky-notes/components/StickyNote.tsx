@@ -41,7 +41,7 @@ export const StickyNote = (props: StickyNoteProps) => {
         onCommit: commitStickyNote,
     });
 
-    const changeColor = () => {
+    const changeColor = async () => {
         const currentColorIndex = colorNames.indexOf(props.stickyNote.color);
         const nextColor =
             colorNames[(currentColorIndex + 1) % colorNames.length];
@@ -51,7 +51,11 @@ export const StickyNote = (props: StickyNoteProps) => {
         };
 
         changeStickyNote(nextStickyNote);
-        void commitStickyNote(nextStickyNote);
+        await commitStickyNote(nextStickyNote);
+    };
+
+    const commitCurrentStickyNote = async () => {
+        await commitStickyNote(props.stickyNote);
     };
 
     return (
@@ -88,7 +92,7 @@ export const StickyNote = (props: StickyNoteProps) => {
                         text: event.target.value,
                     })
                 }
-                onBlur={() => void commitStickyNote(props.stickyNote)}
+                onBlur={commitCurrentStickyNote}
                 style={{
                     backgroundColor: stickyNoteColors[props.stickyNote.color],
                 }}

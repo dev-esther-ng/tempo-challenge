@@ -112,7 +112,7 @@ export const useStickyNoteMovement = ({
         onChange(nextStickyNote);
     };
 
-    const handlePointerUp = (event: PointerEvent<HTMLElement>) => {
+    const handlePointerUp = async (event: PointerEvent<HTMLElement>) => {
         const currentDragState = dragState.current;
         if (!currentDragState) return;
 
@@ -121,11 +121,11 @@ export const useStickyNoteMovement = ({
         onTrashHoverChange(false);
 
         if (currentDragState.isOverTrash) {
-            void onDelete(currentDragState.latestStickyNote.id);
+            await onDelete(currentDragState.latestStickyNote.id);
             return;
         }
 
-        onCommit(currentDragState.latestStickyNote);
+        await onCommit(currentDragState.latestStickyNote);
     };
 
     return {

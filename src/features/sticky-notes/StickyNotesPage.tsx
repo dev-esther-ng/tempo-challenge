@@ -11,6 +11,10 @@ export const StickyNotesPage = () => {
         isDraggingOverTrash,
     } = useStickyNotes();
 
+    const handleSyncStickyNotes = async () => {
+        await syncStickyNotes();
+    };
+
     return (
         <main className={styles.page}>
             <header className={styles.header}>
@@ -20,7 +24,7 @@ export const StickyNotesPage = () => {
                 </button>
                 <button
                     type="button"
-                    onClick={() => void syncStickyNotes()}
+                    onClick={handleSyncStickyNotes}
                 >
                     Sync notes
                 </button>
