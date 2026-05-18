@@ -35,11 +35,12 @@ export const StickyNotesPage = () => {
                 ))}
                 <div
                     ref={trashZoneRef}
+                    aria-label="Trash zone"
                     className={`${styles.trashZone} ${
                         isDraggingOverTrash ? styles.trashZoneActive : ''
                     }`}
                 >
-                    Trash
+                    🗑️
                 </div>
             </section>
         </main>

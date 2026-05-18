@@ -1,5 +1,6 @@
 .note {
     position: absolute;
+    z-index: 1;
     padding: 12px;
     box-sizing: border-box;
     cursor: grab;
