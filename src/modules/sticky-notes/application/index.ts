@@ -1,5 +1,5 @@
 export { createStickyNote } from './createStickyNote';
-export { stickyNotesStore } from './stickyNotesStore';
+export { createStickyNotesActions } from './createStickyNotesActions';
 export { deleteStickyNote } from './deleteStickyNote';
 export { getStickyNotes } from './getStickyNotes';
 export { syncStickyNotes } from './syncStickyNotes';

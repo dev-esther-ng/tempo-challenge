@@ -8,7 +8,7 @@ import {
     useState,
 } from 'react';
 import type { ReactNode, RefObject } from 'react';
-import { stickyNotesStore } from '../../../modules/sticky-notes/application';
+import { createStickyNotesActions } from '../../../modules/sticky-notes/application';
 import type { StickyNote } from '../../../modules/sticky-notes/domain/StickyNote';
 import type { StickyNotesApi } from '../../../modules/sticky-notes/domain/StickyNotesApi';
 
@@ -37,20 +37,18 @@ interface StickyNotesContextValue {
 const StickyNotesContext = createContext<StickyNotesContextValue | null>(null);
 
 const useStickyNotesState = (api: StickyNotesApi): StickyNotesContextValue => {
-    const store = useMemo(() => {
-        return stickyNotesStore(api);
+    const actions = useMemo(() => {
+        return createStickyNotesActions(api);
     }, [api]);
 
-    const [stickyNotes, setStickyNotes] = useState<StickyNote[]>(
-        store.state.stickyNotes
-    );
+    const [stickyNotes, setStickyNotes] = useState<StickyNote[]>([]);
     const [isDraggingOverTrash, setIsDraggingOverTrash] = useState(false);
     const trashZoneRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         let shouldUpdateState = true;
 
-        store.actions
+        actions
             .getStickyNotes()
             .then((nextStickyNotes) => {
                 if (shouldUpdateState) setStickyNotes(nextStickyNotes);
@@ -62,11 +60,11 @@ const useStickyNotesState = (api: StickyNotesApi): StickyNotesContextValue => {
         return () => {
             shouldUpdateState = false;
         };
-    }, [store]);
+    }, [actions]);
 
     const createStickyNote = async () => {
         const newStickyNote = createNewStickyNote();
-        await store.actions.createStickyNote(newStickyNote);
+        await actions.createStickyNote(newStickyNote);
 
         setStickyNotes((currentStickyNotes) => [
             ...currentStickyNotes,
@@ -85,21 +83,19 @@ const useStickyNotesState = (api: StickyNotesApi): StickyNotesContextValue => {
     };
 
     const commitStickyNote = async (stickyNote: StickyNote) => {
-        const nextStickyNotes = await store.actions.updateStickyNote(
-            stickyNote
-        );
+        const nextStickyNotes = await actions.updateStickyNote(stickyNote);
 
         setStickyNotes(nextStickyNotes);
     };
 
     const deleteStickyNote = async (id: StickyNote['id']) => {
-        const nextStickyNotes = await store.actions.deleteStickyNote(id);
+        const nextStickyNotes = await actions.deleteStickyNote(id);
 
         setStickyNotes(nextStickyNotes);
     };
 
     const syncStickyNotes = async () => {
-        await store.actions.syncStickyNotes(stickyNotes);
+        await actions.syncStickyNotes(stickyNotes);
     };
 
     return {
