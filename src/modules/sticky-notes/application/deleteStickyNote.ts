@@ -4,13 +4,6 @@ import type { StickyNotesApi } from '../domain/StickyNotesApi';
 export const deleteStickyNote = async (
     id: StickyNote['id'],
     stickyNotesApi: StickyNotesApi
-): Promise<StickyNote[]> => {
-    const stickyNotes = await stickyNotesApi.getStickyNotes();
-    const nextStickyNotes = stickyNotes.filter(
-        (stickyNote) => stickyNote.id !== id
-    );
-
+): Promise<void> => {
     await stickyNotesApi.deleteStickyNote(id);
-
-    return nextStickyNotes;
 };

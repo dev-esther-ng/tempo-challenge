@@ -10,60 +10,47 @@ import {
 import type { ReactNode, RefObject } from 'react';
 import { createStickyNotesActions } from '../../../modules/sticky-notes/application';
 import type { StickyNote } from '../../../modules/sticky-notes/domain/StickyNote';
+import type { StickyNotesActions } from '../../../modules/sticky-notes/domain/StickyNotesActions';
 import type { StickyNotesApi } from '../../../modules/sticky-notes/domain/StickyNotesApi';
 
-const createNewStickyNote = (): StickyNote => ({
-    id: crypto.randomUUID(),
-    text: 'Write something here...',
-    xPosition: 0,
-    yPosition: 0,
-    size: 180,
-    createdAt: new Date(),
-    color: 'yellow',
-});
-
 interface StickyNotesContextValue {
-    stickyNotes: StickyNote[];
-    createStickyNote: () => Promise<void>;
-    changeStickyNote: (stickyNote: StickyNote) => void;
-    updateStickyNote: (stickyNote: StickyNote) => Promise<void>;
-    deleteStickyNote: (id: StickyNote['id']) => Promise<void>;
-    syncStickyNotes: () => Promise<void>;
+    state: {
+        stickyNotes: StickyNote[];
+        isDraggingOverTrash: boolean;
+    };
+    thunks: StickyNotesActions & {
+        changeStickyNote: (stickyNote: StickyNote) => void;
+    };
     trashZoneRef: RefObject<HTMLDivElement | null>;
-    isDraggingOverTrash: boolean;
     setIsDraggingOverTrash: (isDraggingOverTrash: boolean) => void;
 }
 
 const StickyNotesContext = createContext<StickyNotesContextValue | null>(null);
 
 const useStickyNotesState = (api: StickyNotesApi): StickyNotesContextValue => {
-    const actions = useMemo(() => {
-        return createStickyNotesActions(api);
-    }, [api]);
-
     const [stickyNotes, setStickyNotes] = useState<StickyNote[]>([]);
     const [isDraggingOverTrash, setIsDraggingOverTrash] = useState(false);
     const trashZoneRef = useRef<HTMLDivElement | null>(null);
 
-    useEffect(() => {
-        let shouldUpdateState = true;
+    const actions = useMemo(() => createStickyNotesActions(api), [api]);
+    const changeStickyNote = (nextStickyNote: StickyNote) => {
+        setStickyNotes((currentStickyNotes) =>
+            currentStickyNotes.map((currentStickyNote) =>
+                currentStickyNote.id === nextStickyNote.id
+                    ? nextStickyNote
+                    : currentStickyNote
+            )
+        );
+    };
 
+    useEffect(() => {
         actions
             .getStickyNotes()
-            .then((nextStickyNotes) => {
-                if (shouldUpdateState) setStickyNotes(nextStickyNotes);
-            })
-            .catch((error: unknown) => {
-                console.error(error);
-            });
-
-        return () => {
-            shouldUpdateState = false;
-        };
+            .then((nextStickyNotes) => setStickyNotes(nextStickyNotes))
+            .catch((error: unknown) => console.error(error));
     }, [actions]);
 
-    const createStickyNote = async () => {
-        const newStickyNote = createNewStickyNote();
+    const createStickyNote = async (newStickyNote: StickyNote) => {
         await actions.createStickyNote(newStickyNote);
 
         setStickyNotes((currentStickyNotes) => [
@@ -72,26 +59,18 @@ const useStickyNotesState = (api: StickyNotesApi): StickyNotesContextValue => {
         ]);
     };
 
-    const changeStickyNote = (nextStickyNote: StickyNote) => {
-        setStickyNotes((currentStickyNotes) =>
-            currentStickyNotes.map((stickyNote) =>
-                stickyNote.id === nextStickyNote.id
-                    ? nextStickyNote
-                    : stickyNote
-            )
-        );
-    };
-
     const updateStickyNote = async (stickyNote: StickyNote) => {
-        const nextStickyNotes = await actions.updateStickyNote(stickyNote);
+        await actions.updateStickyNote(stickyNote);
 
-        setStickyNotes(nextStickyNotes);
+        changeStickyNote(stickyNote);
     };
 
     const deleteStickyNote = async (id: StickyNote['id']) => {
-        const nextStickyNotes = await actions.deleteStickyNote(id);
+        await actions.deleteStickyNote(id);
 
-        setStickyNotes(nextStickyNotes);
+        setStickyNotes((currentStickyNotes) =>
+            currentStickyNotes.filter((stickyNote) => stickyNote.id !== id)
+        );
     };
 
     const syncStickyNotes = async () => {
@@ -99,15 +78,20 @@ const useStickyNotesState = (api: StickyNotesApi): StickyNotesContextValue => {
     };
 
     return {
-        stickyNotes,
-        createStickyNote,
-        changeStickyNote,
-        updateStickyNote,
-        deleteStickyNote,
-        syncStickyNotes,
+        state: {
+            stickyNotes,
+            isDraggingOverTrash,
+        },
         trashZoneRef,
-        isDraggingOverTrash,
         setIsDraggingOverTrash,
+        thunks: {
+            getStickyNotes: actions.getStickyNotes,
+            changeStickyNote,
+            createStickyNote,
+            updateStickyNote,
+            deleteStickyNote,
+            syncStickyNotes,
+        },
     };
 };
 

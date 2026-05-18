@@ -5,7 +5,7 @@ import type { StickyNote } from '../../../modules/sticky-notes/domain/StickyNote
 interface UseStickyNoteMovementParams {
     stickyNote: StickyNote;
     onChange: (stickyNote: StickyNote) => void;
-    onUpdate: (stickyNote: StickyNote) => void;
+    onUpdate: (stickyNote: StickyNote) => Promise<void>;
     onDelete: (id: StickyNote['id']) => Promise<void>;
     trashZoneRef: RefObject<HTMLElement | null>;
     onTrashHoverChange: (isDraggingOverTrash: boolean) => void;

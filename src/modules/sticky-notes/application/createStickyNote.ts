@@ -4,11 +4,6 @@ import type { StickyNotesApi } from '../domain/StickyNotesApi';
 export const createStickyNote = async (
     stickyNote: StickyNote,
     stickyNotesApi: StickyNotesApi
-): Promise<StickyNote[]> => {
-    const stickyNotes = await stickyNotesApi.getStickyNotes();
-    const nextStickyNotes = [...stickyNotes, stickyNote];
-
+): Promise<void> => {
     await stickyNotesApi.createStickyNote(stickyNote);
-
-    return nextStickyNotes;
 };
