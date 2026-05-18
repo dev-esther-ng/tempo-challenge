@@ -5,6 +5,7 @@ import {
 } from '../../../modules/sticky-notes/domain/StickyNote';
 import { useStickyNotes } from '../hooks/useStickyNotes';
 import { useStickyNoteMovement } from '../hooks/useStickyNoteMovement';
+import { useStickyNoteResize } from '../hooks/useStickyNoteResize';
 import styles from './StickyNote.module.css';
 
 interface StickyNoteProps {
@@ -22,6 +23,15 @@ export const StickyNote = (props: StickyNoteProps) => {
             onChange: changeStickyNote,
             onCommit: commitStickyNote,
         });
+    const {
+        handleResizePointerDown,
+        handleResizePointerMove,
+        handleResizePointerUp,
+    } = useStickyNoteResize({
+        stickyNote: props.stickyNote,
+        onChange: changeStickyNote,
+        onCommit: commitStickyNote,
+    });
 
     const changeColor = () => {
         const currentColorIndex = colorNames.indexOf(props.stickyNote.color);
@@ -54,12 +64,14 @@ export const StickyNote = (props: StickyNoteProps) => {
                     type="button"
                     aria-label="Change note color"
                     title="Change note color"
+                    onPointerDown={(event) => event.stopPropagation()}
                     onClick={changeColor}
                 >
                     🖌️
                 </button>
                 <button
                     type="button"
+                    onPointerDown={(event) => event.stopPropagation()}
                     onClick={() => void deleteStickyNote(props.stickyNote.id)}
                 >
                     Delete
@@ -68,6 +80,7 @@ export const StickyNote = (props: StickyNoteProps) => {
             <textarea
                 className={styles.textArea}
                 value={props.stickyNote.text}
+                onPointerDown={(event) => event.stopPropagation()}
                 onChange={(event) =>
                     changeStickyNote({
                         ...props.stickyNote,
@@ -78,6 +91,14 @@ export const StickyNote = (props: StickyNoteProps) => {
                 style={{
                     backgroundColor: stickyNoteColors[props.stickyNote.color],
                 }}
+            />
+            <div
+                aria-label="Resize note"
+                className={styles.resizeHandle}
+                onPointerDown={handleResizePointerDown}
+                onPointerMove={handleResizePointerMove}
+                onPointerUp={handleResizePointerUp}
+                role="separator"
             />
         </article>
     );
