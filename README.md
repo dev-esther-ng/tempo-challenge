@@ -19,7 +19,7 @@ Optional features:
 -   ❌ Moving notes to front in case of overlapping notes.
 -   ✅ Saving notes to local storage and restoring them on page load.
 -   ✅ Different note colors.
--   ✅ Saving notes to REST API.
+-   ✅ Saving notes to a mocked REST API.
 
 ## Running The App
 
@@ -39,9 +39,9 @@ npm run lint
 
 The project is organized around a small clean/hexagonal architecture.
 
--   The sticky notes domain contains the core note model, color definitions and the API/store contracts.
+-   The sticky notes domain contains the core note model, color definitions and the API/action contracts.
 -   The application layer contains use cases such as create, update, delete, read and sync.
--   Infrastructure implements the sticky notes API port with local storage for normal edits and a manual asynchronous `POST` sync for REST-style persistence.
+-   Infrastructure implements the sticky notes API port with local storage for normal edits and a manual asynchronous mocked sync for REST-style persistence.
 -   The feature layer contains the React page, context provider, hooks and components. UI state is exposed through `useStickyNotes`, while drag and resize behavior is isolated in focused hooks so the rendering components stay small.
 
 The API implementation is passed into the feature through React Context instead of being imported directly by the components. This keeps the UI decoupled from the storage/sync implementation and makes the app easier to test: component tests can render the provider with a mocked API and verify behavior without touching local storage or making network requests.
