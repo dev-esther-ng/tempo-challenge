@@ -1,0 +1,18 @@
+.page {
+    min-height: 100vh;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.board {
+    position: relative;
+    min-height: 600px;
+    border: 1px solid currentColor;
+    margin-top: 16px;
+    overflow: hidden;
+}

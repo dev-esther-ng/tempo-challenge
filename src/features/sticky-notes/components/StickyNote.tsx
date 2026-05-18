@@ -5,6 +5,7 @@ import {
 } from '../../../modules/sticky-notes/domain/StickyNote';
 import { useStickyNotes } from '../hooks/useStickyNotes';
 import { useStickyNoteMovement } from '../hooks/useStickyNoteMovement';
+import styles from './StickyNote.module.css';
 
 interface StickyNoteProps {
     stickyNote: IStickyModel;
@@ -37,36 +38,35 @@ export const StickyNote = (props: StickyNoteProps) => {
 
     return (
         <article
+            className={styles.note}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             style={{
-                position: 'absolute',
                 transform: `translate(${props.stickyNote.xPosition}px, ${props.stickyNote.yPosition}px)`,
                 width: props.stickyNote.size,
                 height: props.stickyNote.size,
                 background: stickyNoteColors[props.stickyNote.color],
-                padding: 12,
-                boxSizing: 'border-box',
-                cursor: 'grab',
-                userSelect: 'none',
             }}
         >
-            <button
-                type="button"
-                aria-label="Change note color"
-                title="Change note color"
-                onClick={changeColor}
-            >
-                🖌️
-            </button>
-            <button
-                type="button"
-                onClick={() => void deleteStickyNote(props.stickyNote.id)}
-            >
-                Delete
-            </button>
+            <div className={styles.actions}>
+                <button
+                    type="button"
+                    aria-label="Change note color"
+                    title="Change note color"
+                    onClick={changeColor}
+                >
+                    🖌️
+                </button>
+                <button
+                    type="button"
+                    onClick={() => void deleteStickyNote(props.stickyNote.id)}
+                >
+                    Delete
+                </button>
+            </div>
             <textarea
+                className={styles.textArea}
                 value={props.stickyNote.text}
                 onChange={(event) =>
                     changeStickyNote({
@@ -75,12 +75,6 @@ export const StickyNote = (props: StickyNoteProps) => {
                     })
                 }
                 onBlur={() => void commitStickyNote(props.stickyNote)}
-                style={{
-                    width: '100%',
-                    height: 'calc(100% - 32px)',
-                    marginTop: 8,
-                    resize: 'none',
-                }}
             />
         </article>
     );

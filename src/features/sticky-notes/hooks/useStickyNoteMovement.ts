@@ -25,8 +25,6 @@ export const useStickyNoteMovement = ({
     const dragState = useRef<DragState | null>(null);
 
     const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
-        if (event.target !== event.currentTarget) return;
-
         event.currentTarget.setPointerCapture(event.pointerId);
         dragState.current = {
             pointerId: event.pointerId,

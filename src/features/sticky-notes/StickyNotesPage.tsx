@@ -1,12 +1,13 @@
 import { StickyNote } from './components/StickyNote';
 import { useStickyNotes } from './hooks/useStickyNotes';
+import styles from './StickyNotesPage.module.css';
 
 export const StickyNotesPage = () => {
     const { stickyNotes, createStickyNote } = useStickyNotes();
 
     return (
-        <main>
-            <header>
+        <main className={styles.page}>
+            <header className={styles.header}>
                 <h1>Sticky Notes</h1>
                 <button type="button" onClick={createStickyNote}>
                     Create note
@@ -15,13 +16,7 @@ export const StickyNotesPage = () => {
 
             <section
                 aria-label="Sticky notes board"
-                style={{
-                    position: 'relative',
-                    minHeight: 600,
-                    border: '1px solid currentColor',
-                    marginTop: 16,
-                    overflow: 'hidden',
-                }}
+                className={styles.board}
             >
                 {stickyNotes.map((stickyNote) => (
                     <StickyNote key={stickyNote.id} stickyNote={stickyNote} />

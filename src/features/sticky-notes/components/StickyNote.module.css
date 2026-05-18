@@ -1,0 +1,20 @@
+.note {
+    position: absolute;
+    padding: 12px;
+    box-sizing: border-box;
+    cursor: grab;
+    user-select: none;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+}
+
+.textArea {
+    width: 100%;
+    height: calc(100% - 32px);
+    margin-top: 8px;
+    resize: none;
+    box-sizing: border-box;
+}
