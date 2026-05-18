@@ -77,13 +77,6 @@ export const StickyNote = (props: StickyNoteProps) => {
                 >
                     🖌️
                 </button>
-                <button
-                    type="button"
-                    onPointerDown={(event) => event.stopPropagation()}
-                    onClick={() => void deleteStickyNote(props.stickyNote.id)}
-                >
-                    Delete
-                </button>
             </div>
             <textarea
                 className={styles.textArea}
